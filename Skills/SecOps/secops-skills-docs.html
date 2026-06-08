@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SecOps Cost of Adoption — Skill Suite Manual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1b2630; --ink-soft:#4c5763; --ink-faint:#79838d;
+  --paper:#f6f3ec; --paper-2:#fffdf8; --paper-3:#f1ece2;
+  --line:#e5dfd3; --line-2:#d8d1c3;
+  --teal:#1f7a6b; --teal-deep:#155e52; --teal-wash:rgba(31,122,107,.10);
+  --m365:#2d6fb3; --m365-wash:rgba(45,111,179,.12);
+  --sentinel:#6a4c9c; --sentinel-wash:rgba(106,76,156,.14);
+  --mdc:#2f7d32; --mdc-wash:rgba(47,125,50,.13);
+  --orch:#1f7a6b; --orch-wash:rgba(31,122,107,.12);
+  --amber:#9a6a12; --amber-wash:rgba(182,121,18,.14);
+  --rose:#a23b4e; --rose-wash:rgba(162,59,78,.10);
+  --font-display:'Fraunces',Georgia,'Times New Roman',serif;
+  --font-body:'IBM Plex Sans',system-ui,-apple-system,Segoe UI,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --shadow:0 1px 2px rgba(27,38,48,.05),0 8px 24px rgba(27,38,48,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--ink);background:var(--paper);
+  font-family:var(--font-body);font-size:16px;line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 12% -8%,rgba(31,122,107,.05),transparent 42%),radial-gradient(circle at 96% 0,rgba(45,111,179,.045),transparent 36%);
+  background-attachment:fixed;
+}
+a{color:var(--teal-deep);text-decoration:none;border-bottom:1px solid rgba(21,94,82,.3)}
+a:hover{border-bottom-color:var(--teal-deep)}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:600;line-height:1.15;color:var(--ink);margin:0}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--paper-3);border:1px solid var(--line);border-radius:5px;padding:.08em .4em;color:#3a4650;white-space:nowrap}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:286px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;
+  background:linear-gradient(180deg,#fffdf8,#f4f0e8);border-right:1px solid var(--line-2);padding:26px 18px 40px}
+.brand{padding:6px 10px 16px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.brand .mark{display:flex;align-items:center;gap:10px}
+.brand .glyph{width:30px;height:30px;flex:none;border-radius:8px;background:var(--teal);position:relative;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.brand .glyph::before{content:"";position:absolute;inset:7px;border:2px solid #fff;border-radius:50%;opacity:.92}
+.brand .glyph::after{content:"";position:absolute;left:13px;top:13px;width:4px;height:4px;border-radius:50%;background:#fff}
+.brand h1{font-size:17px;letter-spacing:-.01em;line-height:1.1}
+.brand p{margin:3px 0 0;font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-faint);font-weight:500}
+.nav-group{margin:16px 0 4px;padding:0 10px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-faint);font-weight:600}
+.nav button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;cursor:pointer;
+  font-family:var(--font-body);font-size:14.2px;color:var(--ink-soft);padding:8px 11px;border-radius:8px;line-height:1.25;font-weight:500;
+  border-left:2px solid transparent;transition:background .15s,color .15s}
+.nav button:hover{background:var(--paper-3);color:var(--ink)}
+.nav button.active{background:#fff;color:var(--ink);border-left-color:var(--teal);box-shadow:var(--shadow)}
+.nav button .dot{width:7px;height:7px;border-radius:50%;flex:none;background:var(--ink-faint)}
+.nav button.s-m365 .dot{background:var(--m365)} .nav button.s-sentinel .dot{background:var(--sentinel)}
+.nav button.s-mdc .dot{background:var(--mdc)} .nav button.s-orch .dot{background:var(--orch)}
+.side-note{margin:22px 10px 0;padding:12px 13px;background:var(--teal-wash);border:1px solid rgba(31,122,107,.2);border-radius:10px;font-size:12px;color:var(--teal-deep);line-height:1.5}
+.side-note b{font-weight:600}
+
+/* ---------- content ---------- */
+.content{padding:54px 56px 120px;max-width:980px;width:100%;margin:0 auto}
+section.view{display:none;animation:rise .4s ease both}
+section.view.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--teal-deep);margin-bottom:14px}
+.eyebrow.m365{color:var(--m365)} .eyebrow.sentinel{color:var(--sentinel)} .eyebrow.mdc{color:var(--mdc)} .eyebrow.orch{color:var(--orch)}
+.page-title{font-size:clamp(30px,4.4vw,46px);letter-spacing:-.02em;font-weight:600}
+.lede{font-size:19px;line-height:1.6;color:var(--ink-soft);margin:16px 0 0;max-width:64ch}
+h2.sec{font-size:25px;margin:46px 0 4px;letter-spacing:-.01em;padding-top:8px}
+h2.sec .n{font-family:var(--font-mono);font-size:14px;color:var(--teal);font-weight:500;margin-right:10px;vertical-align:2px}
+h3.sub{font-size:18px;margin:30px 0 8px;font-weight:600}
+p{margin:12px 0}
+.muted{color:var(--ink-faint)}
+hr.rule{border:0;border-top:1px solid var(--line);margin:40px 0}
+
+/* cards & grids */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(248px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.card{background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow)}
+.card h4{font-size:16px;margin-bottom:6px}
+.card p{margin:6px 0 0;font-size:14.5px;color:var(--ink-soft)}
+
+/* skill cards (overview) */
+.skill-card{cursor:pointer;position:relative;overflow:hidden;transition:transform .16s,box-shadow .16s,border-color .16s}
+.skill-card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(27,38,48,.1);border-color:var(--line-2)}
+.skill-card .bar{position:absolute;left:0;top:0;bottom:0;width:4px}
+.skill-card.s-m365 .bar{background:var(--m365)} .skill-card.s-sentinel .bar{background:var(--sentinel)}
+.skill-card.s-mdc .bar{background:var(--mdc)} .skill-card.s-orch .bar{background:var(--orch)}
+.skill-card .role{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:600;color:var(--ink-faint)}
+.skill-card h4{margin:7px 0 6px;font-size:18px}
+.skill-card .go{margin-top:12px;font-size:13px;font-weight:600;color:var(--teal-deep)}
+.skill-card.s-m365 .go{color:var(--m365)} .skill-card.s-sentinel .go{color:var(--sentinel)} .skill-card.s-mdc .go{color:var(--mdc)}
+
+/* badges / tags */
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--paper-3);color:var(--ink-soft);border:1px solid var(--line);white-space:nowrap;letter-spacing:.01em}
+.tag.teal{background:var(--teal-wash);color:var(--teal-deep);border-color:rgba(31,122,107,.3)}
+.tag.m365{background:var(--m365-wash);color:var(--m365);border-color:rgba(45,111,179,.3)}
+.tag.sentinel{background:var(--sentinel-wash);color:var(--sentinel);border-color:rgba(106,76,156,.3)}
+.tag.mdc{background:var(--mdc-wash);color:var(--mdc);border-color:rgba(47,125,50,.3)}
+.tag.amber{background:var(--amber-wash);color:var(--amber);border-color:rgba(182,121,18,.3)}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+
+/* lists */
+ul.clean,ol.clean{margin:12px 0;padding-left:0;list-style:none}
+ul.clean li,ol.clean li{position:relative;padding-left:24px;margin:9px 0;color:var(--ink-soft)}
+ul.clean li::before{content:"";position:absolute;left:4px;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--teal)}
+ol.clean{counter-reset:c}
+ol.clean li{counter-increment:c}
+ol.clean li::before{content:counter(c);position:absolute;left:0;top:.05em;width:19px;height:19px;border-radius:50%;background:var(--teal-wash);color:var(--teal-deep);font-size:11px;font-weight:600;font-family:var(--font-mono);display:flex;align-items:center;justify-content:center}
+li b{color:var(--ink)}
+
+/* file rows */
+.files{margin:14px 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper-2)}
+.file{display:grid;grid-template-columns:230px 1fr;gap:14px;padding:12px 18px;border-top:1px solid var(--line);align-items:baseline}
+.file:first-child{border-top:0}
+.file .fn{font-family:var(--font-mono);font-size:13px;color:var(--ink);font-weight:500}
+.file .fd{font-size:14px;color:var(--ink-soft)}
+.file .fn .src{color:var(--ink-faint)}
+
+/* tables */
+.tbl{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.3px;background:var(--paper-2);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tbl th,.tbl td{text-align:left;padding:10px 14px;border-top:1px solid var(--line)}
+.tbl thead th{background:var(--paper-3);border-top:0;font-family:var(--font-body);font-weight:600;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-soft)}
+.tbl td.num{font-family:var(--font-mono);font-weight:500;white-space:nowrap}
+.tbl tr:hover td{background:rgba(31,122,107,.03)}
+.b-full{color:var(--mdc);font-weight:600}.b-part{color:var(--amber);font-weight:600}.b-assess{color:var(--m365);font-weight:600}
+
+/* callouts */
+.callout{border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:10px;padding:14px 18px;margin:18px 0;background:var(--paper-2)}
+.callout h4{font-size:14.5px;margin-bottom:4px;color:var(--teal-deep)}
+.callout p{margin:4px 0 0;font-size:14.3px;color:var(--ink-soft)}
+.callout.warn{border-left-color:var(--amber);background:#fdfaf2}
+.callout.warn h4{color:var(--amber)}
+.callout.tip{border-left-color:var(--m365)}
+.callout.tip h4{color:var(--m365)}
+
+/* code + copy */
+.copywrap{position:relative;margin:14px 0}
+.codeblock{background:#1e2a33;border-radius:11px;padding:16px 18px;overflow-x:auto;box-shadow:var(--shadow)}
+.codeblock code{display:block;white-space:pre;background:none;border:0;padding:0;color:#dfe7ec;font-size:13px;line-height:1.7}
+.codeblock .cm{color:#8aa0ad}.codeblock .kw{color:#7fd1c0}.codeblock .pa{color:#e6c79c}
+.copy,.copy-code{position:absolute;top:9px;right:9px;border:1px solid var(--line);background:var(--paper-2);color:var(--ink-soft);
+  font-family:var(--font-body);font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:7px;cursor:pointer;transition:.15s;z-index:2}
+.codeblock+.copy-code,.copywrap>.copy-code{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#cdd8df}
+.copy:hover,.copy-code:hover{background:var(--teal);border-color:var(--teal);color:#fff}
+.copy.ok,.copy-code.ok{background:var(--mdc);border-color:var(--mdc);color:#fff}
+
+/* prompts */
+.promptbar{display:flex;gap:10px;align-items:center;margin:18px 0 6px;flex-wrap:wrap}
+.promptbar input{flex:1;min-width:200px;font-family:var(--font-body);font-size:14px;padding:10px 14px;border:1px solid var(--line-2);border-radius:10px;background:var(--paper-2);color:var(--ink)}
+.promptbar input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-wash)}
+.prompt{position:relative;background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:16px 110px 16px 18px;margin:11px 0;box-shadow:var(--shadow)}
+.prompt .ptxt{font-size:14.6px;color:var(--ink);line-height:1.55}
+.prompt .pmeta{margin-top:7px;display:flex;gap:7px;flex-wrap:wrap}
+.prompt .copy{top:14px}
+.prompt[hidden]{display:none}
+
+/* diagram */
+.diagram{background:var(--paper-2);border:1px solid var(--line);border-radius:16px;padding:22px;margin:22px 0;box-shadow:var(--shadow)}
+.diagram svg{width:100%;height:auto;display:block}
+
+/* misc */
+.kpi{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0}
+.kpi .k{flex:1;min-width:150px;background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi .k .v{font-family:var(--font-display);font-weight:600;font-size:23px;color:var(--ink)}
+.kpi .k .l{font-size:12.5px;color:var(--ink-faint);margin-top:2px}
+.menu-btn{display:none}
+.foot{margin-top:54px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-faint)}
+
+@media(max-width:860px){
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;z-index:40;width:280px;left:0;top:0;transform:translateX(-102%);transition:transform .25s;box-shadow:0 0 40px rgba(0,0,0,.18)}
+  .sidebar.open{transform:none}
+  .content{padding:74px 22px 100px}
+  .menu-btn{display:flex;align-items:center;gap:8px;position:fixed;top:14px;left:14px;z-index:50;background:var(--teal);color:#fff;border:0;border-radius:10px;padding:9px 13px;font-family:var(--font-body);font-weight:600;font-size:13.5px;cursor:pointer;box-shadow:var(--shadow)}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(20,28,34,.4);z-index:39}
+  .scrim.show{display:block}
+  .file{grid-template-columns:1fr;gap:3px}
+}
+</style>
+</head>
+<body>
+
+<button class="menu-btn" id="menuBtn">☰ Contents</button>
+<div class="scrim" id="scrim"></div>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="mark"><div class="glyph"></div>
+        <div><h1>Cost of Adoption</h1><p>Skill Suite · Manual</p></div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-group">Start here</div>
+      <button data-target="overview" class="active"><span class="dot"></span>Overview</button>
+      <div class="nav-group">The skills</div>
+      <button data-target="skill-m365" class="s-m365"><span class="dot"></span>M365 Cost of Adoption</button>
+      <button data-target="skill-sentinel" class="s-sentinel"><span class="dot"></span>Sentinel Cost of Adoption</button>
+      <button data-target="skill-mdc" class="s-mdc"><span class="dot"></span>Defender for Cloud</button>
+      <button data-target="skill-orch" class="s-orch"><span class="dot"></span>Full SecOps Diagnostics</button>
+      <div class="nav-group">Operating guide</div>
+      <button data-target="using"><span class="dot"></span>Using them</button>
+      <button data-target="editing"><span class="dot"></span>Editing them</button>
+      <button data-target="deploying"><span class="dot"></span>Deploying them</button>
+      <button data-target="trouble"><span class="dot"></span>Troubleshooting</button>
+      <button data-target="prompts"><span class="dot"></span>Prompt library</button>
+    </nav>
+    <div class="side-note"><b>House defaults.</b> UK/GB English · GBP · DD/MM/YYYY. All rates are <b>indicative</b> and replaced per customer before delivery.</div>
+  </aside>
+
+  <main class="content" id="content">
+
+  <!-- ================= OVERVIEW ================= -->
+  <section class="view active" id="overview">
+    <div class="eyebrow">Microsoft security consulting · Claude skills</div>
+    <h1 class="page-title">A suite for costing the move to Microsoft security</h1>
+    <p class="lede">Four Claude skills that turn a folder of a customer's security inventory into a polished, defensible cost-of-adoption report. Three analyse a single domain; the fourth runs all three and synthesises one integrated story.</p>
+
+    <div class="tagrow">
+      <span class="tag teal">Self-contained skills</span>
+      <span class="tag">input/ → output/</span>
+      <span class="tag">Mixed inputs: CSV · XLS · PDF · DOC</span>
+      <span class="tag">HTML reports</span>
+      <span class="tag amber">Indicative rates, flagged</span>
+    </div>
+
+    <h2 class="sec"><span class="n">01</span>How they fit together</h2>
+    <p>Each domain skill is a sibling that stands alone. <b>Full SecOps Diagnostics</b> is an orchestrator: it carries no pricing of its own and instead reads the three siblings by relative path, runs their analyses on one input set, and writes a single combined report.</p>
+
+    <div class="diagram" aria-label="Orchestrator composes three sibling skills">
+      <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" font-family="IBM Plex Sans, sans-serif">
+        <defs>
+          <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#9aa6af"/></marker>
+        </defs>
+        <!-- orchestrator -->
+        <rect x="270" y="22" width="220" height="64" rx="13" fill="#fff" stroke="#1f7a6b" stroke-width="2"/>
+        <rect x="270" y="22" width="6" height="64" rx="3" fill="#1f7a6b"/>
+        <text x="380" y="48" text-anchor="middle" font-size="15" font-weight="600" fill="#1b2630">Full SecOps Diagnostics</text>
+        <text x="380" y="68" text-anchor="middle" font-size="11.5" fill="#79838d">orchestrator · one combined report</text>
+        <!-- connectors -->
+        <path d="M330,86 C330,130 150,120 150,170" fill="none" stroke="#9aa6af" stroke-width="1.6" marker-end="url(#ah)"/>
+        <path d="M380,86 L380,170" fill="none" stroke="#9aa6af" stroke-width="1.6" marker-end="url(#ah)"/>
+        <path d="M430,86 C430,130 610,120 610,170" fill="none" stroke="#9aa6af" stroke-width="1.6" marker-end="url(#ah)"/>
+        <!-- siblings -->
+        <g>
+          <rect x="40" y="172" width="220" height="64" rx="13" fill="#fff" stroke="#2d6fb3" stroke-width="1.6"/>
+          <rect x="40" y="172" width="6" height="64" rx="3" fill="#2d6fb3"/>
+          <text x="150" y="198" text-anchor="middle" font-size="14" font-weight="600" fill="#1b2630">M365</text>
+          <text x="150" y="216" text-anchor="middle" font-size="11" fill="#79838d">licensing · E3→E5/E7</text>
+        </g>
+        <g>
+          <rect x="270" y="172" width="220" height="64" rx="13" fill="#fff" stroke="#6a4c9c" stroke-width="1.6"/>
+          <rect x="270" y="172" width="6" height="64" rx="3" fill="#6a4c9c"/>
+          <text x="380" y="198" text-anchor="middle" font-size="14" font-weight="600" fill="#1b2630">Sentinel</text>
+          <text x="380" y="216" text-anchor="middle" font-size="11" fill="#79838d">ingestion · MITRE</text>
+        </g>
+        <g>
+          <rect x="500" y="172" width="220" height="64" rx="13" fill="#fff" stroke="#2f7d32" stroke-width="1.6"/>
+          <rect x="500" y="172" width="6" height="64" rx="3" fill="#2f7d32"/>
+          <text x="610" y="198" text-anchor="middle" font-size="14" font-weight="600" fill="#1b2630">Defender for Cloud</text>
+          <text x="610" y="216" text-anchor="middle" font-size="11" fill="#79838d">CNAPP · parity</text>
+        </g>
+        <!-- cross link -->
+        <path d="M490,204 L500,204" fill="none" stroke="#c2a25a" stroke-width="1.4" stroke-dasharray="3 3"/>
+        <text x="380" y="270" text-anchor="middle" font-size="11.5" fill="#9a6a12">Servers P2 ⇄ Sentinel grant · counted once across the two consumption lines</text>
+      </svg>
+    </div>
+
+    <h2 class="sec"><span class="n">02</span>The four skills</h2>
+    <div class="grid g2">
+      <div class="card skill-card s-m365" data-target="skill-m365"><div class="bar"></div>
+        <div class="role">Domain · Licensing</div><h4>M365 Cost of Adoption</h4>
+        <p>Maps third-party security tools to their E5/E7 equivalent, flags genuine double-pays, and builds the E3→E5/E7 business case.</p>
+        <div class="go">Open →</div>
+      </div>
+      <div class="card skill-card s-sentinel" data-target="skill-sentinel"><div class="bar"></div>
+        <div class="role">Domain · Consumption</div><h4>Sentinel Cost of Adoption</h4>
+        <p>Sizes ingestion, applies the free grants, splits Analytics vs Data Lake, optimises commitment, and shows MITRE before/after.</p>
+        <div class="go">Open →</div>
+      </div>
+      <div class="card skill-card s-mdc" data-target="skill-mdc"><div class="bar"></div>
+        <div class="role">Domain · Consumption</div><h4>Defender for Cloud</h4>
+        <p>Models CNAPP cost from resource counts, maps Wiz/Prisma/etc. to plans, and gives an honest capability-parity view.</p>
+        <div class="go">Open →</div>
+      </div>
+      <div class="card skill-card s-orch" data-target="skill-orch"><div class="bar"></div>
+        <div class="role">Orchestrator</div><h4>Full SecOps Diagnostics</h4>
+        <p>Runs all three on one input set and synthesises a single integrated report with explicit cross-links and a Zero Trust view.</p>
+        <div class="go">Open →</div>
+      </div>
+    </div>
+
+    <h2 class="sec"><span class="n">03</span>Principles every skill holds to</h2>
+    <div class="grid g2">
+      <div class="card"><h4>Consumption ≠ licence</h4><p>Per-seat licensing (M365) is kept distinct from consumption (Sentinel, Defender for Cloud). The lines are never naively summed.</p></div>
+      <div class="card"><h4>Parity, not invented uplift</h4><p>Against a mature incumbent the win is cost, native integration and consolidation — capability is shown at parity, with honest <i>Assess</i> rows where the incumbent leads.</p></div>
+      <div class="card"><h4>Edit rates in one place</h4><p>Every rate lives in that skill's <code>pricing-assumptions.md</code>. Change it once; the analysis and report follow.</p></div>
+      <div class="card"><h4>Indicative until calibrated</h4><p>All GBP figures are flagged placeholders. They are replaced with the customer's region/agreement pricing before any client delivery.</p></div>
+      <div class="card"><h4>Grant counted once</h4><p>Defender for Servers P2 unlocks the Sentinel server-log grant. The benefit shows as the low Sentinel line; its cost sits in the Defender for Cloud line. Once, not twice.</p></div>
+      <div class="card"><h4>Modelled, not audited</h4><p>MITRE coverage is inferred from data sources, not a live audit of deployed rules — validate in Sentinel's native ATT&amp;CK view once live.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= M365 ================= -->
+  <section class="view" id="skill-m365">
+    <div class="eyebrow m365">Domain skill · Licensing</div>
+    <h1 class="page-title">M365 Cost of Adoption</h1>
+    <p class="lede">Maps a customer's third-party, non-Microsoft security tooling to its Microsoft 365 E5/E7 equivalent, calls out where they would pay twice, and builds the business case for moving from E3 to E5 or E7.</p>
+    <div class="tagrow"><span class="tag m365">folder: <code style="background:none;border:0;padding:0;color:inherit">m365-cost-of-adoption</code></span><span class="tag">4 files</span><span class="tag">licence-only / 3-yr TCO / risk framing</span></div>
+
+    <details class="callout"><summary style="cursor:pointer;font-weight:600;color:var(--m365)">Trigger description (verbatim)</summary>
+      <p style="font-family:var(--font-mono);font-size:12.5px;color:var(--ink-soft);margin-top:10px">Produce a customer-specific M365 Cost of Adoption report: map a customer's existing third-party, non-Microsoft security tooling (Okta, CrowdStrike, Proofpoint, MessageLabs, Zscaler, Splunk, SailPoint and similar) to its Microsoft 365 E5/E7 equivalent, call out where they would pay twice, and build the business case for moving from E3 to E5 or E7… Use whenever the user mentions an M365 Cost of Adoption, an E3-to-E5/E7 business case, security-tool overlap/rationalisation against Microsoft licensing, or points you at a customer folder of security tools.</p>
+    </details>
+
+    <h2 class="sec"><span class="n">A</span>What it does</h2>
+    <ol class="clean">
+      <li>Reads <code>input/</code> and builds a normalised inventory of the current tools and licensing position.</li>
+      <li>Maps each tool with <code>overlap-map.md</code> to its Microsoft equivalent, marking it a <b>genuine double-pay</b>, <b>separately-licensed</b>, or <b>partial overlap</b>.</li>
+      <li>Picks a report mode — overlap matrix, business case, or both — and a framing.</li>
+      <li>Assesses against the target tier (E5 or E7) and writes the HTML report.</li>
+    </ol>
+
+    <h3 class="sub">Files</h3>
+    <div class="files">
+      <div class="file"><div class="fn">SKILL.md</div><div class="fd">Instructions, workflow and honesty rails.</div></div>
+      <div class="file"><div class="fn">overlap-map.md</div><div class="fd">The reference matrix: each third-party tool → Microsoft equivalent → double-pay vs separately-licensed, with coverage notes.</div></div>
+      <div class="file"><div class="fn">pricing-assumptions.md <span class="src">· edit rates here</span></div><div class="fd">E3/E5/E7 rates, the uplift figures and add-on prices, plus framing definitions.</div></div>
+      <div class="file"><div class="fn">report-template.html</div><div class="fd">The report scaffold — sections, tokens and shared editorial CSS.</div></div>
+    </div>
+
+    <h3 class="sub">Indicative rates <span class="muted" style="font-size:13px;font-weight:400">(GBP /user/mo — verify per region)</span></h3>
+    <table class="tbl">
+      <thead><tr><th>Item</th><th>GBP /user/mo</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Microsoft 365 E3</td><td class="num">33.00</td><td>Current baseline for most customers</td></tr>
+        <tr><td>Microsoft 365 E5</td><td class="num">55.00</td><td>+ security / compliance / analytics</td></tr>
+        <tr><td>Microsoft 365 E7</td><td class="num">79.00</td><td>E5 + Entra Suite + Copilot + Agent 365 (GA 1 May 2026)</td></tr>
+        <tr><td><b>Uplift E3 → E5</b></td><td class="num">22.00</td><td>The new money for the E5 case</td></tr>
+        <tr><td><b>Uplift E5 → E7</b></td><td class="num">24.00</td><td>The additional step to E7</td></tr>
+        <tr><td><b>Uplift E3 → E7</b></td><td class="num">46.00</td><td>Full step from baseline to E7</td></tr>
+      </tbody>
+    </table>
+    <div class="callout tip"><h4>Tier boundaries worth knowing</h4><p>E3 = Entra ID P1. E5 adds Entra ID P2 + Defender XDR (MDE P2, MDO P2, MDI, MDCA) + Purview + PIM. E7 adds the full Entra Suite (ID Governance, Internet/Private Access SSE, Verified ID) + Copilot + Agent 365. Sentinel and Defender for Cloud are <b>separate consumption</b> — never a licence saving.</p></div>
+
+    <h3 class="sub">A few mappings</h3>
+    <table class="tbl">
+      <thead><tr><th>Third-party</th><th>Microsoft equivalent</th><th>At E5</th></tr></thead>
+      <tbody>
+        <tr><td>Okta</td><td>Entra ID P2</td><td class="b-full">Full / included</td></tr>
+        <tr><td>CrowdStrike</td><td>Defender for Endpoint P2</td><td class="b-full">Full / included</td></tr>
+        <tr><td>Proofpoint</td><td>Defender for Office 365 P2</td><td class="b-full">Full / included</td></tr>
+        <tr><td>CyberArk</td><td>Entra PIM</td><td class="b-part">Partial — PIM ≠ full PAM</td></tr>
+        <tr><td>Zscaler</td><td>Entra Internet/Private Access</td><td class="b-assess">Separate at E5 (E7 / add-on)</td></tr>
+        <tr><td>Splunk</td><td>Microsoft Sentinel</td><td class="b-assess">Consumption (see Sentinel skill)</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub">Example prompts</h3>
+    <div class="copywrap prompt"><span class="ptxt copytarget">Run an M365 Cost of Adoption for Contoso — input/ has their security tooling and current licensing. Target E5, 3-year TCO framing.</span><button class="copy">Copy</button></div>
+    <div class="copywrap prompt"><span class="ptxt copytarget">Map Contoso's third-party security tools to M365 E5/E7 and show exactly where they'd be paying twice.</span><button class="copy">Copy</button></div>
+  </section>
+
+  <!-- ================= SENTINEL ================= -->
+  <section class="view" id="skill-sentinel">
+    <div class="eyebrow sentinel">Domain skill · Consumption</div>
+    <h1 class="page-title">Sentinel Cost of Adoption</h1>
+    <p class="lede">Models the cost of running Microsoft Sentinel from a customer's log sources, appliance counts, user/endpoint/server numbers, or current SIEM EPS/GB-per-day — and builds the migration case against the incumbent SIEM with a before-and-after MITRE comparison.</p>
+    <div class="tagrow"><span class="tag sentinel">folder: <code style="background:none;border:0;padding:0;color:inherit">sentinel-cost-of-adoption</code></span><span class="tag">5 files</span><span class="tag">Analytics + Data Lake</span><span class="tag">technique-level MITRE</span></div>
+
+    <details class="callout"><summary style="cursor:pointer;font-weight:600;color:var(--sentinel)">Trigger description (verbatim)</summary>
+      <p style="font-family:var(--font-mono);font-size:12.5px;color:var(--ink-soft);margin-top:10px">Produce a customer-specific Sentinel Cost of Adoption report: model the cost of running Microsoft Sentinel from a customer's log sources, appliance counts (e.g. 5 x UniFi firewalls), user/endpoint/server numbers, or current SIEM EPS or GB-per-day exports. Sizes ingestion, applies the free-data grants, splits across Analytics and Data Lake, recommends PAYG vs the right commitment tier, and builds the migration case with a before-and-after MITRE ATT&amp;CK comparison.</p>
+    </details>
+
+    <h2 class="sec"><span class="n">A</span>What it does</h2>
+    <ol class="clean">
+      <li>Sizes daily volume from sources, appliances, EPS or a measured export.</li>
+      <li>Applies the three free-data grants, showing each reduction.</li>
+      <li>Allocates billable data across <b>Analytics</b> (hot, queryable) and <b>Data Lake</b> (high-volume, low-query) with <code>tiering-guide.md</code>.</li>
+      <li>Forecasts cost, then optimises PAYG vs a commitment tier.</li>
+      <li>Builds the technique-level MITRE before/after and the SIEM migration case.</li>
+    </ol>
+
+    <h3 class="sub">Files</h3>
+    <div class="files">
+      <div class="file"><div class="fn">SKILL.md</div><div class="fd">Instructions, 9-step workflow and honesty rails.</div></div>
+      <div class="file"><div class="fn">pricing-assumptions.md <span class="src">· edit rates here</span></div><div class="fd">Analytics PAYG + commitment tiers, Data Lake rates, the grants, and the sizing heuristics.</div></div>
+      <div class="file"><div class="fn">tiering-guide.md</div><div class="fd">Which sources belong in Analytics vs Data Lake, and why.</div></div>
+      <div class="file"><div class="fn">mitre-coverage.md</div><div class="fd">The ~45-technique catalogue mapping each technique to the data sources that detect it.</div></div>
+      <div class="file"><div class="fn">report-template.html</div><div class="fd">Report scaffold with the tactic + technique tables.</div></div>
+    </div>
+
+    <h3 class="sub">The three free-data grants</h3>
+    <div class="grid g3">
+      <div class="card"><h4 style="color:var(--sentinel)">Defender XDR raw</h4><p><b>£0 ingest</b> via the Defender XDR connector — endpoint, identity, email, cloud-app raw data.</p></div>
+      <div class="card"><h4 style="color:var(--sentinel)">Microsoft 365 E5</h4><p><b>5 MB/user/day</b>, pooled, for specific M365 tables (Entra sign-in/audit, MDCA discovery).</p></div>
+      <div class="card"><h4 style="color:var(--sentinel)">Defender for Servers P2</h4><p><b>500 MB/server/day</b>, pooled — typically covers Windows Security Events. Unlocked by the Defender for Cloud plan.</p></div>
+    </div>
+
+    <h3 class="sub">Sizing heuristics <span class="muted" style="font-size:13px;font-weight:400">(per day, each — calibrate)</span></h3>
+    <table class="tbl">
+      <thead><tr><th>Source</th><th>GB/day each</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Network firewall / appliance</td><td class="num">2.0</td><td>Wide range 0.5–8 by throughput &amp; verbosity; UniFi small sites lower</td></tr>
+        <tr><td>Web proxy / secure web gateway</td><td class="num">3.0</td><td>Verbose — a strong Data Lake candidate</td></tr>
+        <tr><td>Server security events</td><td class="num">0.4</td><td>Largely offset by the Servers P2 500 MB/day grant</td></tr>
+        <tr><td>Client endpoint</td><td class="num">0</td><td>Defender XDR telemetry is free</td></tr>
+        <tr><td>M365 data (per user)</td><td class="num">0.004</td><td>~4 MB/day; the E5 grant usually offsets it fully</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><h4>Rates &amp; the commitment break-even</h4><p>Analytics PAYG ≈ <b>£3.40/GB</b> (region £2.00–4.50). Data Lake adds cheap long-term storage (≈ £0.0033/GB/month after compression, up to 12 years). Below ~100 GB/day PAYG is usually cheapest; break-even into the 100 GB/day commitment tier is roughly <b>65 GB/day</b>. Size on average sustained ingest — unused commitment is not refunded. <code>EPS → GB/day = EPS × bytes × 86,400 ÷ 1e9</code>.</p></div>
+
+    <div class="callout tip"><h4>Why MITRE is technique-level</h4><p>Legacy SIEMs already touch most <i>tactics</i>, so a tactic-level view hides the real story. At the <b>technique</b> level the uplift appears — identity and email techniques (T1566 Phishing, T1558 Kerberoasting, T1114 Email Collection) light up via the free Defender XDR signals.</p></div>
+
+    <h3 class="sub">Example prompts</h3>
+    <div class="copywrap prompt"><span class="ptxt copytarget">Produce a Sentinel Cost of Adoption for Contoso from the log sources in input/. They run Splunk at £250k/yr — include the migration case and the MITRE before/after.</span><button class="copy">Copy</button></div>
+    <div class="copywrap prompt"><span class="ptxt copytarget">Size Sentinel ingestion for 6 UniFi firewalls, 60 servers and 800 users, then recommend PAYG vs a commitment tier.</span><button class="copy">Copy</button></div>
+  </section>
+
+  <!-- ================= DEFENDER FOR CLOUD ================= -->
+  <section class="view" id="skill-mdc">
+    <div class="eyebrow mdc">Domain skill · Consumption</div>
+    <h1 class="page-title">Defender for Cloud Cost of Adoption</h1>
+    <p class="lede">Models the consumption cost of Microsoft Defender for Cloud (Microsoft's CNAPP) from a customer's cloud estate, maps third-party CNAPP/CSPM/CWPP tooling to the equivalent plans, and builds the migration case with an honest capability-parity view.</p>
+    <div class="tagrow"><span class="tag mdc">folder: <code style="background:none;border:0;padding:0;color:inherit">defender-for-cloud-cost-of-adoption</code></span><span class="tag">4 files</span><span class="tag">CSPM + CWPP</span><span class="tag">parity, not uplift</span></div>
+
+    <details class="callout"><summary style="cursor:pointer;font-weight:600;color:var(--mdc)">Trigger description (verbatim)</summary>
+      <p style="font-family:var(--font-mono);font-size:12.5px;color:var(--ink-soft);margin-top:10px">Defender for Cloud Cost of Adoption models the consumption cost of Microsoft Defender for Cloud (Microsoft's CNAPP) from a customer's cloud estate, and maps third-party CNAPP, CSPM and CWPP tooling (Wiz, Prisma Cloud, Orca, Lacework, CrowdStrike Falcon Cloud Security) to the equivalent plans… Use for a Defender for Cloud or CNAPP cost of adoption, a CSPM or CWPP cost model, or a Wiz or Prisma Cloud displacement case.</p>
+    </details>
+
+    <h2 class="sec"><span class="n">A</span>What it does</h2>
+    <ol class="clean">
+      <li>Reads the cloud estate (resource counts per cloud) and the incumbent CNAPP cost.</li>
+      <li>Maps the incumbent to plans with <code>coverage-map.md</code> and selects what to enable.</li>
+      <li>Models cost from resource counts — Defender CSPM + the workload plans the estate needs.</li>
+      <li>Presents a Full/Partial/<b>Assess</b> capability-parity matrix across 12 pillars.</li>
+      <li>Builds the migration case and surfaces the cross-links.</li>
+    </ol>
+
+    <h3 class="sub">Files</h3>
+    <div class="files">
+      <div class="file"><div class="fn">SKILL.md</div><div class="fd">Instructions, workflow and honesty rails.</div></div>
+      <div class="file"><div class="fn">pricing-assumptions.md <span class="src">· edit rates here</span></div><div class="fd">Per-plan rates, the resource-count sizing method, the DCU discount, and the grant cross-links.</div></div>
+      <div class="file"><div class="fn">coverage-map.md</div><div class="fd">Third-party tool → plan mapping and the 12 capability pillars for the parity view.</div></div>
+      <div class="file"><div class="fn">report-template.html</div><div class="fd">Report scaffold with the parity matrix and plan-cost table.</div></div>
+    </div>
+
+    <h3 class="sub">Plan rates <span class="muted" style="font-size:13px;font-weight:400">(GBP — indicative, verify per region)</span></h3>
+    <table class="tbl">
+      <thead><tr><th>Plan</th><th>Unit</th><th>GBP</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Foundational CSPM</td><td>—</td><td class="num">free</td><td>Secure score, recommendations, IaC/DevOps posture</td></tr>
+        <tr><td>Defender CSPM</td><td>per billable resource/mo</td><td class="num">4.00</td><td>Agentless vuln scan, attack paths, DSPM, code-to-cloud</td></tr>
+        <tr><td>Servers Plan 1</td><td>per server/mo</td><td class="num">4.00</td><td>No Sentinel grant</td></tr>
+        <tr><td>Servers Plan 2</td><td>per server/mo</td><td class="num">12.00</td><td><b>Includes the 500 MB/server/day Sentinel grant</b></td></tr>
+        <tr><td>Containers</td><td>per vCore/mo</td><td class="num">5.50</td><td>AKS/EKS/GKE + registry + runtime</td></tr>
+        <tr><td>Storage</td><td>per account/mo</td><td class="num">8.00</td><td>+ malware scanning ≈ £0.12/GB (optional)</td></tr>
+        <tr><td>SQL / OSS DB</td><td>per instance/mo</td><td class="num">12.00</td><td>PaaS, MI, SQL-on-machines, PostgreSQL/MySQL</td></tr>
+        <tr><td>App Service</td><td>per instance/mo</td><td class="num">12.00</td><td></td></tr>
+        <tr><td>Resource Manager</td><td>per subscription/mo</td><td class="num">4.00</td><td>Control-plane threat protection</td></tr>
+        <tr><td>Key Vault</td><td>per 10k txns</td><td class="num">0.016</td><td></td></tr>
+        <tr><td>Cosmos DB / APIs</td><td>usage-based</td><td class="num">flag</td><td>No safe default — enter the customer's figure</td></tr>
+      </tbody>
+    </table>
+    <div class="callout"><h4>Sizing method</h4><p>Defender CSPM bills on <b>billable resources</b> = <code>servers + storage_accounts + databases + serverless_units</code>, where 8 functions/web-apps = 1 unit (from 1 Apr 2026). Workload plans are additive on their own units. Size on the <b>average running</b> estate — billing is power-state-aware and hourly, so peak counts overstate cost. A 10–18% Defender Commit Unit discount can be shown as an alternative line.</p></div>
+
+    <h3 class="sub">Capability parity — who leads</h3>
+    <table class="tbl">
+      <thead><tr><th>Pillar</th><th>Typical incumbent (e.g. Wiz)</th><th>Defender for Cloud</th></tr></thead>
+      <tbody>
+        <tr><td>CSPM / vuln scan / attack paths</td><td class="b-full">Full</td><td class="b-full">Full</td></tr>
+        <tr><td>Server &amp; container CWPP</td><td class="b-part">Partial</td><td class="b-full">Full</td></tr>
+        <tr><td>Storage / database threat protection</td><td class="b-part">Partial</td><td class="b-full">Full</td></tr>
+        <tr><td>Native Defender XDR / Sentinel integration</td><td class="b-part">Partial</td><td class="b-full">Full</td></tr>
+        <tr><td>DSPM · CIEM · IaC depth</td><td class="b-full">Full</td><td class="b-part">Partial</td></tr>
+        <tr><td>Multicloud breadth · API security</td><td class="b-full">Full</td><td class="b-assess">Assess</td></tr>
+      </tbody>
+    </table>
+    <div class="callout warn"><h4>Keep it honest</h4><p>This is a <b>parity</b> story, not a coverage uplift. Microsoft's edge is native workload protection, storage/DB threat detection and built-in XDR/Sentinel correlation; a mature incumbent leads on DSPM, CIEM, IaC depth and multicloud breadth. Mark those <i>Assess</i> and validate.</p></div>
+
+    <div class="callout tip"><h4>The cross-link to Sentinel</h4><p>Defender for Servers Plan 2 unlocks the <b>500 MB/server/day</b> Sentinel ingestion grant. So part of the Servers P2 spend pays back as avoided Sentinel ingestion — reconcile to the same server count as any Sentinel analysis and count it once.</p></div>
+
+    <h3 class="sub">Example prompts</h3>
+    <div class="copywrap prompt"><span class="ptxt copytarget">Run a Defender for Cloud Cost of Adoption for Contoso. They're on Wiz; the cloud estate is in input/. Show the capability parity and the Servers P2 → Sentinel grant cross-link.</span><button class="copy">Copy</button></div>
+    <div class="copywrap prompt"><span class="ptxt copytarget">Model Microsoft Defender for Cloud for 120 servers, 200 container vCores, 50 storage accounts and 20 SQL instances across Azure and AWS, with the DCU-discounted line.</span><button class="copy">Copy</button></div>
+  </section>
+
+  <!-- ================= ORCHESTRATOR ================= -->
+  <section class="view" id="skill-orch">
+    <div class="eyebrow orch">Orchestrator</div>
+    <h1 class="page-title">Full SecOps Diagnostics</h1>
+    <p class="lede">Runs the M365, Sentinel and Defender for Cloud analyses on one input folder and synthesises them into a single integrated report — with explicit cross-links, a Zero Trust view, and one phased roadmap. It carries no pricing of its own.</p>
+    <div class="tagrow"><span class="tag teal">folder: <code style="background:none;border:0;padding:0;color:inherit">full-secops-diagnostics</code></span><span class="tag">2 files · no pricing</span><span class="tag">8-section report</span><span class="tag amber">install beside its siblings</span></div>
+
+    <details class="callout"><summary style="cursor:pointer;font-weight:600;color:var(--orch)">Trigger description (verbatim)</summary>
+      <p style="font-family:var(--font-mono);font-size:12.5px;color:var(--ink-soft);margin-top:10px">Full SecOps Diagnostics runs the M365, Sentinel and Defender for Cloud Cost of Adoption analyses on one customer input folder and synthesises them into a single integrated HTML report… keeps per-seat licensing and the two consumption lines (Sentinel and Defender for Cloud) distinct, adds a Zero Trust view, and ends on one phased roadmap. Use for a full SecOps diagnostic, a combined security cost-of-adoption assessment, or a holistic security-estate review.</p>
+    </details>
+
+    <h2 class="sec"><span class="n">A</span>How it composes</h2>
+    <p>It is composition, not a function call: the SKILL.md instructs Claude to read and apply each sibling at <code>../m365-cost-of-adoption/</code>, <code>../sentinel-cost-of-adoption/</code> and <code>../defender-for-cloud-cost-of-adoption/</code>, run their analyses, but <b>skip</b> their standalone report-writing — producing one report. Shared questions (target tier, framing) are asked once and applied to all.</p>
+
+    <h3 class="sub">The combined report — 8 sections</h3>
+    <table class="tbl">
+      <thead><tr><th>#</th><th>Section</th><th>What it adds</th></tr></thead>
+      <tbody>
+        <tr><td class="num">01</td><td>Executive summary</td><td>Security-led; six rebalanced stat cards across all three domains</td></tr>
+        <tr><td class="num">02</td><td>Linchpin &amp; estate economics</td><td>Three finance lanes — one licence + two consumption — never summed</td></tr>
+        <tr><td class="num">03</td><td>Module A — M365</td><td>Overlap matrix + licensing case</td></tr>
+        <tr><td class="num">04</td><td>Module B — Sentinel</td><td>Ingestion, tiering, MITRE before/after</td></tr>
+        <tr><td class="num">05</td><td>Module C — Defender for Cloud</td><td>Plan cost, parity matrix, grant cross-link</td></tr>
+        <tr><td class="num">06</td><td>Zero Trust</td><td>Identity → endpoint → data → infrastructure → network map</td></tr>
+        <tr><td class="num">07</td><td>Unified roadmap</td><td>One phased plan, free wins before the licence commitment</td></tr>
+        <tr><td class="num">08</td><td>Gaps &amp; caveats</td><td>Every honesty rail carried through</td></tr>
+      </tbody>
+    </table>
+
+    <h3 class="sub">The value-add: explicit cross-links</h3>
+    <div class="grid g2">
+      <div class="card"><h4>E5 is the linchpin</h4><p>The same E5 move consolidates the double-pays, frees M365 sources into Sentinel via the 5 MB/user/day grant, and lifts MITRE coverage through free Defender XDR signals.</p></div>
+      <div class="card"><h4>Servers P2 ⇄ Sentinel grant</h4><p>The Defender for Cloud line carries the Servers P2 cost; the Sentinel line is low <i>because</i> that grant makes the server logs free. Counted once.</p></div>
+    </div>
+
+    <div class="callout warn"><h4>The three-line financial rule</h4><p>Per-seat <b>licensing</b> and the two <b>consumption</b> lines (Sentinel, Defender for Cloud) are different kinds of money. Present them on separate lines; never produce a single summed headline. Net the Servers-P2 ⇄ Sentinel grant once, between the two consumption lines.</p></div>
+
+    <div class="callout"><h4>Installation note</h4><p>The orchestrator reads its siblings by relative path, so it must be unzipped into your skills folder <b>alongside all three siblings</b> (<code>m365-</code>, <code>sentinel-</code>, <code>defender-for-cloud-cost-of-adoption</code>). On its own it can only produce part of the report.</p></div>
+
+    <h3 class="sub">Example prompts</h3>
+    <div class="copywrap prompt"><span class="ptxt copytarget">Run a Full SecOps Diagnostic for Contoso on the input/ folder. Target E5, 1-year licence-only framing. One combined report.</span><button class="copy">Copy</button></div>
+    <div class="copywrap prompt"><span class="ptxt copytarget">Give me a holistic security-estate review for Contoso — licensing, Sentinel and Defender for Cloud in a single integrated report with the Zero Trust view.</span><button class="copy">Copy</button></div>
+  </section>
+
+  <!-- ================= USING ================= -->
+  <section class="view" id="using">
+    <div class="eyebrow">Operating guide</div>
+    <h1 class="page-title">Using the skills</h1>
+    <p class="lede">The pattern is the same for every skill: give Claude a customer folder, ask in plain language, and collect the HTML report. The skill does the sizing, mapping and pricing using its own reference files.</p>
+
+    <h2 class="sec"><span class="n">01</span>Set up the customer folder</h2>
+    <p>Each customer gets an <code>input/</code> folder (what you give the skill) and an <code>output/</code> folder (where the report lands).</p>
+    <div class="copywrap codeblock"><code><span class="cm"># one folder per customer</span>
+Contoso/
+├── input/        <span class="cm"># drop the raw exports here</span>
+│   ├── security-tooling.csv
+│   ├── log-sources.csv
+│   ├── cloud-estate.csv
+│   └── context-brief.md
+└── output/       <span class="cm"># the skill writes the report here</span></code><button class="copy-code">Copy</button></div>
+    <p>Inputs can be messy and mixed — <b>CSV, XLS, PDF or DOC</b>. A short <code>context-brief.md</code> (user count, current tier, incumbent tools and their annual cost) makes every module sharper.</p>
+
+    <h2 class="sec"><span class="n">02</span>What each module wants</h2>
+    <table class="tbl">
+      <thead><tr><th>Module</th><th>Useful inputs</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag m365">M365</span></td><td>Third-party security tooling inventory; current licensing (E3/E5/F-SKUs); user counts</td></tr>
+        <tr><td><span class="tag sentinel">Sentinel</span></td><td>Log sources &amp; volumes (GB/day), or EPS, or appliance/device counts; current SIEM and its cost; user/endpoint/server counts</td></tr>
+        <tr><td><span class="tag mdc">Defender&nbsp;for&nbsp;Cloud</span></td><td>Cloud resource counts per cloud (servers, vCores, storage, DBs, app services, subscriptions); current CNAPP and its cost</td></tr>
+        <tr><td><span class="tag teal">Shared</span></td><td>User counts; identity platform; <b>server count</b> (shared between the Sentinel grant and Defender for Servers P2)</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="sec"><span class="n">03</span>Ask Claude</h2>
+    <p>In Cowork or Claude Code, point at the folder and name the analysis. The skill triggers on the language in its description — you rarely need to name the skill explicitly.</p>
+    <div class="copywrap prompt"><span class="ptxt copytarget">Here's the Contoso folder. Run a Full SecOps Diagnostic — target E5, 3-year TCO framing — and put the report in output/.</span><button class="copy">Copy</button></div>
+    <div class="callout tip"><h4>Single domain or the lot</h4><p>Ask for one skill by name for a focused report, or ask for a <b>Full SecOps Diagnostic</b> to run all three and get one combined document. Same inputs either way.</p></div>
+
+    <h2 class="sec"><span class="n">04</span>Collect the report</h2>
+    <p>Each run writes one self-contained HTML file to <code>output/</code> — e.g. <code>Contoso-Full-SecOps-Diagnostics-2026-06-06.html</code>. Open it in any browser; it prints cleanly to PDF for sending on.</p>
+  </section>
+
+  <!-- ================= EDITING ================= -->
+  <section class="view" id="editing">
+    <div class="eyebrow">Operating guide</div>
+    <h1 class="page-title">Editing the skills</h1>
+    <p class="lede">Everything is plain Markdown and HTML. The golden rule: change a number in exactly one place — that skill's <code>pricing-assumptions.md</code> — and the analysis and report follow.</p>
+
+    <h2 class="sec"><span class="n">01</span>What to change, and where</h2>
+    <table class="tbl">
+      <thead><tr><th>To change…</th><th>Edit this file</th></tr></thead>
+      <tbody>
+        <tr><td>Any GBP rate, grant size or sizing heuristic</td><td><code>&lt;skill&gt;/pricing-assumptions.md</code></td></tr>
+        <tr><td>How a third-party tool maps to Microsoft</td><td><code>m365…/overlap-map.md</code> · <code>defender…/coverage-map.md</code></td></tr>
+        <tr><td>The MITRE technique catalogue / detections</td><td><code>sentinel…/mitre-coverage.md</code></td></tr>
+        <tr><td>Analytics vs Data Lake placement rules</td><td><code>sentinel…/tiering-guide.md</code></td></tr>
+        <tr><td>Report look, sections or wording</td><td><code>&lt;skill&gt;/report-template.html</code></td></tr>
+        <tr><td>Tone, currency, disclaimers (shared)</td><td><code>_shared/house-style.md</code></td></tr>
+      </tbody>
+    </table>
+    <div class="callout tip"><h4>The orchestrator has no rates</h4><p><code>full-secops-diagnostics</code> deliberately holds no pricing. To change a number in the combined report, edit the relevant <b>sibling's</b> <code>pricing-assumptions.md</code> — the orchestrator picks it up.</p></div>
+
+    <h2 class="sec"><span class="n">02</span>Editing the SKILL.md header</h2>
+    <p>The <code>description:</code> field is what makes a skill trigger, and it's the one field with hard limits. Keep it accurate and within bounds.</p>
+    <ul class="clean">
+      <li><b>≤ 1024 characters.</b> The only hard length limit — trim iteratively if packaging complains.</li>
+      <li><b>No angle brackets</b> (<code>&lt;</code> or <code>&gt;</code>) anywhere in the description.</li>
+      <li><b>No "&nbsp;: &nbsp;" colon-space sequence</b> — it breaks the YAML. Use an em dash or rephrase.</li>
+    </ul>
+
+    <h2 class="sec"><span class="n">03</span>Validate after editing</h2>
+    <p>A quick validation catches a broken header or a missing field before you ship.</p>
+    <div class="copywrap codeblock"><code><span class="cm"># from the skill-creator tools folder</span>
+python -m scripts.quick_validate <span class="pa">&lt;skill-folder&gt;</span></code><button class="copy-code">Copy</button></div>
+    <div class="callout"><h4>Keep the demo honest after a rate change</h4><p>If you change rates, the figures in any saved example report won't match until you re-run it. Re-generate against your test fixture so the numbers stay consistent.</p></div>
+  </section>
+
+  <!-- ================= DEPLOYING ================= -->
+  <section class="view" id="deploying">
+    <div class="eyebrow">Operating guide</div>
+    <h1 class="page-title">Deploying the skills</h1>
+    <p class="lede">A skill is just a folder. Package it to a <code>.skill</code> archive to share, drop the folder into your skills directory to install, and run a short pre-flight before any client work.</p>
+
+    <h2 class="sec"><span class="n">01</span>Package &amp; validate</h2>
+    <div class="copywrap codeblock"><code><span class="cm"># validate, then package to a .skill (a zip of the folder)</span>
+python -m scripts.quick_validate <span class="pa">&lt;skill-folder&gt;</span>
+python -m scripts.package_skill <span class="pa">&lt;skill-folder&gt;</span> <span class="pa">&lt;output-dir&gt;</span></code><button class="copy-code">Copy</button></div>
+    <p>This produces, for example, <code>defender-for-cloud-cost-of-adoption.skill</code>. A <code>.skill</code> is a zip archive of the skill folder — to rebuild after edits, just re-package (or re-zip the folder).</p>
+
+    <h2 class="sec"><span class="n">02</span>Install</h2>
+    <p>Unpack the <code>.skill</code> into your skills directory, keeping the suite together. The orchestrator depends on its siblings being present.</p>
+    <div class="copywrap codeblock"><code>_shared/skills/
+├── m365-cost-of-adoption/
+├── sentinel-cost-of-adoption/
+├── defender-for-cloud-cost-of-adoption/
+└── full-secops-diagnostics/   <span class="cm"># reads the three above by relative path</span></code><button class="copy-code">Copy</button></div>
+    <div class="callout warn"><h4>Install the orchestrator beside its siblings</h4><p>If <code>full-secops-diagnostics</code> is installed on its own it can only produce part of the report. All four must live in the same skills folder.</p></div>
+
+    <h2 class="sec"><span class="n">03</span>Pre-flight before client delivery</h2>
+    <p>Every skill flags its placeholders loudly. Work through this list before a report leaves the building.</p>
+    <ol class="clean">
+      <li>Replace the <b>indicative GBP rates</b> in each sibling's <code>pricing-assumptions.md</code> with the customer's region/agreement pricing (M365 uplift, Sentinel per-GB, Defender for Cloud per-resource).</li>
+      <li><b>Calibrate the Sentinel sizing</b> against a real Log Analytics usage export or a short pay-as-you-go measurement — firewall/proxy verbosity varies enormously.</li>
+      <li><b>Size Defender for Cloud on the average running estate</b>, not peak — billing is power-state-aware and hourly.</li>
+      <li>Set the customer's actual <b>Defender Commit Unit discount</b> if they pre-purchase.</li>
+      <li>Confirm the <b>server count</b> reconciles across the Sentinel and Defender for Cloud modules.</li>
+    </ol>
+  </section>
+
+  <!-- ================= TROUBLESHOOTING ================= -->
+  <section class="view" id="trouble">
+    <div class="eyebrow">Operating guide</div>
+    <h1 class="page-title">Troubleshooting</h1>
+    <p class="lede">The handful of things that actually go wrong — what you'll see, why, and the fix.</p>
+
+    <div class="grid">
+      <div class="card"><h4>“Description is too long (NNNN characters)” on packaging</h4><p><b>Cause:</b> the SKILL.md <code>description</code> exceeds 1024 characters — the only field with a hard limit.<br><b>Fix:</b> trim it iteratively (shorten the tool list or the “use for…” tail) until it's ≤ 1024, then re-package.</p></div>
+
+      <div class="card"><h4>The skill won't load / YAML parse error after editing the header</h4><p><b>Cause:</b> a <code>: </code> (colon-space) or an angle bracket has crept into the <code>description</code>.<br><b>Fix:</b> remove them — replace “ : ” with an em dash, drop any <code>&lt;</code>/<code>&gt;</code>, and rephrase.</p></div>
+
+      <div class="card"><h4>The combined report is missing modules / says it can't find a sibling</h4><p><b>Cause:</b> the orchestrator was installed on its own; it reads <code>../m365-…</code>, <code>../sentinel-…</code>, <code>../defender-for-cloud-…</code> by relative path.<br><b>Fix:</b> unpack all four skills into the same skills folder.</p></div>
+
+      <div class="card"><h4>The numbers look wrong, or suspiciously round</h4><p><b>Cause:</b> the rates are indicative placeholders, not the customer's pricing.<br><b>Fix:</b> replace them in the relevant <code>pricing-assumptions.md</code> before delivery — see the pre-flight list.</p></div>
+
+      <div class="card"><h4>Sentinel cost looks far too high or too low</h4><p><b>Cause:</b> the sizing heuristics aren't calibrated to this estate.<br><b>Fix:</b> use a real usage export or a short PAYG measurement; firewall and proxy verbosity swing the result widely.</p></div>
+
+      <div class="card"><h4>The combined report seems to double-count the server-log saving</h4><p><b>Cause:</b> the Servers-P2 grant has been added as a separate saving as well as lowering the Sentinel line.<br><b>Fix:</b> count it once — the benefit shows as the low Sentinel line, the cost sits in the Defender for Cloud line.</p></div>
+
+      <div class="card"><h4>The report shows visible {{TOKENS}}</h4><p><b>Cause:</b> a template placeholder wasn't filled from the data.<br><b>Fix:</b> fill or remove the token; check the template against the inputs the run actually had.</p></div>
+
+      <div class="card"><h4>The parity matrix feels like it's overselling Microsoft</h4><p><b>Cause:</b> pillars the incumbent leads were marked Full.<br><b>Fix:</b> mark DSPM, CIEM, IaC depth and multicloud as <i>Assess</i> where appropriate — this is parity, not uplift.</p></div>
+
+      <div class="card"><h4>The figures don't match a Microsoft quote</h4><p><b>Cause:</b> these are planning models with indicative rates, not quotations.<br><b>Fix:</b> always validate against an actual quote and region pricing before committing a customer.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= PROMPTS ================= -->
+  <section class="view" id="prompts">
+    <div class="eyebrow">Operating guide</div>
+    <h1 class="page-title">Prompt library</h1>
+    <p class="lede">Copy-ready prompts for running, focusing and editing the skills. Filter to find one fast.</p>
+
+    <div class="promptbar">
+      <input id="pfilter" type="text" placeholder="Filter prompts — try ‘Sentinel’, ‘edit’, ‘parity’…">
+    </div>
+    <div id="promptlist">
+
+    <h3 class="sub">Run a single domain</h3>
+    <div class="copywrap prompt" data-k="m365 licensing run"><span class="ptxt copytarget">Run an M365 Cost of Adoption for Contoso — input/ has their security tooling and current licensing. Target E5, 3-year TCO framing.</span><button class="copy">Copy</button><div class="pmeta"><span class="tag m365">M365</span></div></div>
+    <div class="copywrap prompt" data-k="sentinel consumption run siem migration"><span class="ptxt copytarget">Produce a Sentinel Cost of Adoption for Contoso from the log sources in input/. They run Splunk at £250k/yr — include the migration case and the MITRE before/after.</span><button class="copy">Copy</button><div class="pmeta"><span class="tag sentinel">Sentinel</span></div></div>
+    <div class="copywrap prompt" data-k="defender cloud cnapp wiz parity run"><span class="ptxt copytarget">Run a Defender for Cloud Cost of Adoption for Contoso. They're on Wiz; the cloud estate is in input/. Show the capability parity and the Servers P2 → Sentinel grant cross-link.</span><button class="copy">Copy</button><div class="pmeta"><span class="tag mdc">Defender for Cloud</span></div></div>
+
+    <h3 class="sub">Run the full diagnostic</h3>
+    <div class="copywrap prompt" data-k="orchestrator full secops combined run"><span class="ptxt copytarget">Run a Full SecOps Diagnostic for Contoso on the input/ folder. Target E5, 1-year licence-only framing. One combined report in output/.</span><button class="copy">Copy</button><div class="pmeta"><span class="tag teal">Orchestrator</span></div></div>
+    <div class="copywrap prompt" data-k="orchestrator holistic review zero trust"><span class="ptxt copytarget">Give me a holistic security-estate review for Contoso — licensing, Sentinel and Defender for Cloud in a single integrated report with the Zero Trust view.</span><button class="copy">Copy</button><div class="pmeta"><span class="tag teal">Orchestrator</span></div></div>
+
+    <h3 class="sub">Quick / no-folder estimates</h3>
+    <div class="copywrap prompt" data-k="sentinel quick sizing appliances"><span class="ptxt copytarget">Size Sentinel ingestion for 6 UniFi firewalls, 60 servers and 800 users, then recommend PAYG vs a commitment tier.</span><button class="copy">Copy</button><div class="pmeta"><span class="tag sentinel">Sentinel</span></div></div>
+    <div class="copywrap prompt" data-k="defender cloud quick estimate resources"><span class="ptxt copytarget">Model Microsoft Defender for Cloud for 120 servers, 200 container vCores, 50 storage accounts and 20 SQL instances across Azure and AWS, with the DCU-discounted line.</span><button class="copy">Copy</button><div class="pmeta"><span class="tag mdc">Defender for Cloud</span></div></div>
+    <div class="copywrap prompt" data-k="m365 quick uplift estimate"><span class="ptxt copytarget">Roughly, what's the annual E3→E5 uplift for 1,500 users, and which of Okta, CrowdStrike and Proofpoint does E5 displace?</span><button class="copy">Copy</button><div class="pmeta"><span class="tag m365">M365</span></div></div>
+
+    <h3 class="sub">Edit &amp; maintain the skills</h3>
+    <div class="copywrap prompt" data-k="edit rates sentinel region"><span class="ptxt copytarget">Update the indicative Analytics rate in sentinel-cost-of-adoption/pricing-assumptions.md to my region's £2.80/GB, and re-run the Contoso test fixture.</span><button class="copy">Copy</button><div class="pmeta"><span class="tag">Edit</span></div></div>
+    <div class="copywrap prompt" data-k="edit overlap map add tool"><span class="ptxt copytarget">Add Cribl to the M365 overlap-map.md as separately-licensed (not a genuine double-pay), with a one-line rationale.</span><button class="copy">Copy</button><div class="pmeta"><span class="tag">Edit</span></div></div>
+    <div class="copywrap prompt" data-k="edit coverage map parity defender"><span class="ptxt copytarget">In defender-for-cloud-cost-of-adoption/coverage-map.md, add Orca to the tool mapping and set its DSPM parity row to Assess.</span><button class="copy">Copy</button><div class="pmeta"><span class="tag">Edit</span></div></div>
+    <div class="copywrap prompt" data-k="package validate deploy"><span class="ptxt copytarget">Validate and re-package all four skills, then list the .skill files so I can reinstall them.</span><button class="copy">Copy</button><div class="pmeta"><span class="tag">Deploy</span></div></div>
+
+    </div>
+    <p class="muted" id="noresults" style="display:none;margin-top:18px">No prompts match that filter.</p>
+
+    <div class="foot">SecOps Cost of Adoption — Skill Suite Manual · UK/GB English · GBP · figures indicative until calibrated. Built to accompany the four Claude skills and their reports.</div>
+  </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  var nav=document.getElementById('nav');
+  var views=document.querySelectorAll('section.view');
+  var buttons=nav.querySelectorAll('button[data-target]');
+  var sidebar=document.getElementById('sidebar');
+  var scrim=document.getElementById('scrim');
+
+  function show(id){
+    views.forEach(function(v){v.classList.toggle('active',v.id===id);});
+    buttons.forEach(function(b){b.classList.toggle('active',b.dataset.target===id);});
+    document.getElementById('content').scrollTo&&window.scrollTo({top:0,behavior:'instant'in document.body.style?'instant':'auto'});
+    if(history.replaceState) history.replaceState(null,'','#'+id);
+    closeMenu();
+  }
+  document.querySelectorAll('[data-target]').forEach(function(el){
+    el.addEventListener('click',function(){show(el.dataset.target);});
+  });
+
+  // deep-link
+  var start=(location.hash||'').replace('#','');
+  if(start&&document.getElementById(start)) show(start);
+
+  // mobile menu
+  function openMenu(){sidebar.classList.add('open');scrim.classList.add('show');}
+  function closeMenu(){sidebar.classList.remove('open');scrim.classList.remove('show');}
+  document.getElementById('menuBtn').addEventListener('click',openMenu);
+  scrim.addEventListener('click',closeMenu);
+
+  // copy buttons
+  function flash(btn){var t=btn.textContent;btn.textContent='Copied ✓';btn.classList.add('ok');setTimeout(function(){btn.textContent=t;btn.classList.remove('ok');},1400);}
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.copy,.copy-code');if(!btn)return;
+    var wrap=btn.closest('.copywrap')||btn.parentElement;
+    var src=wrap.querySelector('.copytarget')||wrap.querySelector('code');
+    if(!src)return;
+    var text=src.innerText.replace(/\u00a0/g,' ');
+    navigator.clipboard&&navigator.clipboard.writeText(text).then(function(){flash(btn);},function(){fallback(text,btn);})||fallback(text,btn);
+  });
+  function fallback(text,btn){var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');flash(btn);}catch(_){}document.body.removeChild(ta);}
+
+  // prompt filter
+  var f=document.getElementById('pfilter');
+  if(f){
+    f.addEventListener('input',function(){
+      var q=f.value.trim().toLowerCase();var any=false;
+      document.querySelectorAll('#promptlist .prompt').forEach(function(p){
+        var hay=((p.dataset.k||'')+' '+p.querySelector('.copytarget').innerText).toLowerCase();
+        var hit=hay.indexOf(q)>-1;p.hidden=!hit;if(hit)any=true;
+      });
+      document.querySelectorAll('#promptlist h3').forEach(function(h){
+        var n=h.nextElementSibling,vis=false;
+        while(n&&n.tagName!=='H3'){if(n.classList&&n.classList.contains('prompt')&&!n.hidden)vis=true;n=n.nextElementSibling;}
+        h.style.display=vis||!q?'':'none';
+      });
+      document.getElementById('noresults').style.display=any?'none':'block';
+    });
+  }
+})();
+</script>
+</body>
+</html>

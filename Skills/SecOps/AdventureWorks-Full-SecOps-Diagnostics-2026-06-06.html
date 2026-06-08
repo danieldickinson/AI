@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full SecOps Diagnostics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Theme — override from _shared/house-style.md if it defines brand tokens */
+    --ink:        #1c2733;
+    --ink-soft:   #4a5868;
+    --paper:      #ffffff;
+    --paper-warm: #f7f5f1;
+    --line:       #e4e0d8;
+    --accent:     #1f7a6b;   /* primary — used for included / savings / structure */
+    --accent-deep:#155d52;
+    --amber:      #b67912;   /* partial / assess / caution */
+    --rose:       #b23a3a;   /* gap / separate cost */
+    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+    --font-body:    "IBM Plex Sans", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    color: var(--ink);
+    background: var(--paper-warm);
+    line-height: 1.6;
+    font-size: 16px;
+  }
+  .page {
+    max-width: 880px;
+    margin: 0 auto;
+    background: var(--paper);
+    padding: 64px 72px;
+    box-shadow: 0 1px 40px rgba(28,39,51,.08);
+  }
+
+  /* ---- Cover ---- */
+  .cover { border-bottom: 1px solid var(--line); padding-bottom: 40px; margin-bottom: 48px; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--accent-deep); font-weight: 600; margin: 0 0 18px;
+  }
+  .cover h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 52px;
+    line-height: 1.04;
+    letter-spacing: -.01em;
+    margin: 0 0 8px;
+  }
+  .cover h1 .sub { display:block; color: var(--ink-soft); font-size: 30px; font-weight: 400; margin-top: 6px; }
+  .cover-meta { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 28px; font-size: 14px; color: var(--ink-soft); }
+  .cover-meta b { color: var(--ink); font-weight: 600; display:block; font-size: 11px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:2px; }
+  .tier-pill {
+    display:inline-block; font-family: var(--font-display); font-weight:600;
+    background: var(--accent); color:#fff; border-radius: 999px;
+    padding: 4px 16px; font-size: 18px; letter-spacing:.01em;
+  }
+
+  /* ---- Sections ---- */
+  section { margin: 0 0 52px; }
+  .sec-head { display:flex; align-items:baseline; gap:14px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 22px; }
+  .sec-num { font-family: var(--font-display); font-weight:600; color: var(--accent); font-size: 20px; }
+  .sec-head h2 { font-family: var(--font-display); font-weight:500; font-size: 27px; margin:0; letter-spacing:-.01em; }
+  p { margin: 0 0 14px; }
+  .lead { font-size: 18px; color: var(--ink-soft); }
+
+  /* ---- Stat cards ---- */
+  .stats { display:grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 16px; margin: 4px 0 28px; }
+  .stat { background: var(--paper-warm); border:1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+  .stat .v { font-family: var(--font-display); font-weight:600; font-size: 30px; line-height:1.1; color: var(--ink); }
+  .stat .v.accent { color: var(--accent-deep); }
+  .stat .l { font-size: 11px; letter-spacing:.1em; text-transform:uppercase; color: var(--ink-soft); margin-top: 6px; font-weight:500; }
+
+  /* ---- Tables ---- */
+  table { width:100%; border-collapse: collapse; font-size: 14px; margin: 6px 0 8px; }
+  thead th {
+    text-align:left; font-size: 11px; letter-spacing:.08em; text-transform:uppercase;
+    color: var(--ink-soft); font-weight:600; border-bottom: 2px solid var(--ink);
+    padding: 0 12px 9px 0; vertical-align: bottom;
+  }
+  tbody td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: none; }
+  td .tool { font-weight: 600; }
+  td .muted { color: var(--ink-soft); font-size: 13px; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  /* ---- Chips & badges ---- */
+  .chip { display:inline-block; font-size: 11px; font-weight:600; letter-spacing:.04em;
+          padding: 2px 8px; border-radius: 5px; border:1px solid; }
+  .chip--e3 { color: var(--ink-soft); border-color: var(--line); background: var(--paper-warm); }
+  .chip--e5 { color: var(--accent-deep); border-color: var(--accent); background: rgba(31,122,107,.07); }
+  .chip--e7 { color: #6b3fa0; border-color: #b79fd6; background: rgba(107,63,160,.07); }
+  .badge { display:inline-block; font-size: 11px; font-weight:600; padding: 2px 9px; border-radius: 999px; }
+  .badge--full    { color:#fff; background: var(--accent); }
+  .badge--partial { color:#fff; background: var(--amber); }
+  .badge--assess  { color: var(--amber); background: rgba(182,121,18,.12); border:1px solid rgba(182,121,18,.4); }
+  .badge--gap     { color:#fff; background: var(--rose); }
+  .lic { font-size: 12px; font-weight:600; }
+  .lic--included { color: var(--accent-deep); }
+  .lic--separate { color: var(--rose); }
+
+  /* ---- Callouts ---- */
+  .callout { border-left: 3px solid var(--amber); background: rgba(182,121,18,.06);
+             padding: 14px 18px; border-radius: 0 8px 8px 0; margin: 14px 0; font-size: 14px; }
+  .callout.note { border-left-color: var(--accent); background: rgba(31,122,107,.06); }
+  .callout h4 { margin:0 0 4px; font-size: 13px; letter-spacing:.04em; text-transform:uppercase; }
+
+  /* ---- Recommendations ---- */
+  ol.recs { counter-reset: rec; list-style:none; padding:0; margin: 4px 0; }
+  ol.recs li { position:relative; padding: 0 0 18px 44px; }
+  ol.recs li::before {
+    counter-increment: rec; content: counter(rec);
+    position:absolute; left:0; top:0; width:30px; height:30px; border-radius:50%;
+    background: var(--accent); color:#fff; font-family: var(--font-display); font-weight:600;
+    display:flex; align-items:center; justify-content:center; font-size: 15px;
+  }
+  ol.recs li b { display:block; margin-bottom: 2px; }
+
+  /* ---- Footer ---- */
+  footer { border-top:1px solid var(--line); margin-top: 56px; padding-top: 22px;
+           font-size: 12px; color: var(--ink-soft); }
+
+  /* ---- Print ---- */
+  @media print {
+    body { background:#fff; font-size: 11.5pt; }
+    .page { box-shadow:none; max-width:none; margin:0; padding: 0; }
+    section { page-break-inside: avoid; }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
+  @media (max-width: 640px) {
+    .page { padding: 36px 22px; }
+    .cover h1 { font-size: 38px; }
+    .cover h1 .sub { font-size: 22px; }
+  }
+</style>
+<style>
+  /* Full SecOps Diagnostics — combined-report additions */
+  .chip--e5{background:rgba(31,122,107,.12);color:#155e52;border-color:rgba(31,122,107,.35);}
+  .chip--e7{background:rgba(106,76,156,.14);color:#5a3f86;border-color:rgba(106,76,156,.40);}
+  .chip--sentinel{background:rgba(31,90,134,.12);color:#1f5a86;border-color:rgba(31,90,134,.35);}
+  .chip--mdc{background:rgba(47,125,50,.12);color:#2f7d32;border-color:rgba(47,125,50,.35);}
+  .plan-chip{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(31,122,107,.12);color:#155e52;white-space:nowrap;}
+  .badge--assess{background:rgba(31,90,134,.12);color:#1f5a86;}
+  .module-tag{display:inline-block;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+    color:#155e52;font-weight:600;margin:0 0 6px;}
+  .module-tag.sentinel{color:#5a3f86;}
+  .module-tag.mdc{color:#2f7d32;}
+  .lic{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;}
+  .lic--included{background:rgba(31,122,107,.12);color:#155e52;}
+  .lic--separate{background:rgba(182,121,18,.15);color:#7a5200;}
+  .fin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:18px 0;}
+  @media(max-width:680px){.fin-grid{grid-template-columns:1fr;}}
+  .fin-card{border:1px solid #e4e7ea;border-radius:12px;padding:16px 18px;background:#fbfcfc;}
+  .fin-card h4{margin:0 0 4px;font-family:var(--font-display);font-weight:600;font-size:14px;
+    letter-spacing:.02em;}
+  .fin-card .big{font-size:25px;font-weight:700;font-family:var(--font-display);line-height:1.1;
+    margin:4px 0 2px;}
+  .fin-card .sub{font-size:12.5px;color:#5c6670;}
+  .phase{font-family:var(--font-display);font-weight:600;font-size:15px;margin:18px 0 4px;
+    padding-top:6px;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="cover">
+    <div class="eyebrow">Full SecOps Diagnostics</div>
+    <h1>Adventure Works</h1>
+    <p class="cover-sub">Combined Microsoft security cost-of-adoption &amp; detection diagnostic</p>
+    <div class="tier-pill">
+      <span class="chip chip--e5">Target: Microsoft 365 E5</span>
+      <span class="chip">Current SIEM: Splunk</span>
+      <span class="chip">1-year licence-only</span>
+    </div>
+    <p class="cover-meta">Prepared for the Adventure Works security team &mdash; 6 June 2026 &middot; Prepared by Daniel<br>
+      Modules: Microsoft 365 Cost of Adoption &amp; Microsoft Sentinel Cost of Adoption</p>
+  </header>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>Executive summary</h2></div>
+    <p>The move to <b>E5</b> is the single decision that ties this estate together &mdash; and its largest return is in security, not the licence line. It switches on the identity and email threat detection Adventure Works is blind to today, brings endpoint, identity, email and cloud signals into one correlated view, and collapses three separate security stacks onto a single Microsoft control plane. The economics follow from the same move, and are set out below with licence and consumption kept distinct.</p>
+    <div class="stats">
+      <div class="stat"><div class="v">£270,000</div><div class="l">Displaceable licence spend / yr</div></div>
+      <div class="stat"><div class="v">+£126,000</div><div class="l">Licensing net change / yr (E5)</div></div>
+      <div class="stat"><div class="v">−£284,561</div><div class="l">Sentinel vs incumbent SIEM / yr</div></div>
+      <div class="stat"><div class="v">−£126,640</div><div class="l">Defender for Cloud vs CNAPP / yr</div></div>
+      <div class="stat"><div class="v">33 &rarr; 41</div><div class="l">MITRE techniques covered</div></div>
+      <div class="stat"><div class="v">4</div><div class="l">Third-party tools displaced</div></div>
+    </div>
+    <p><b>Security.</b> Sentinel with the free Defender XDR signals lifts modelled detection coverage from 33 to 41 of 45 catalogued techniques, closing exactly the gaps a network-centric SIEM leaves open: phishing (T1566), forged Kerberos tickets and Kerberoasting (T1558), email collection (T1114), account discovery (T1087) and pass-the-hash style alternate-authentication abuse (T1550) &mdash; the initial-access, credential-access and collection steps that business email compromise and ransomware actually use. Consolidation compounds the gain: one Entra identity plane with Identity Protection, risk-based Conditional Access and PIM; a single correlated view across endpoint, identity, email and cloud rather than four disconnected consoles; fewer integration seams to fail; and faster, automated response through Sentinel. Defender for Cloud extends that one pane to cloud posture and workload protection across Azure and AWS.</p>
+    <p><b>Economics.</b> Three genuine double-pays consolidate into E5 (£270,000/yr retired) while Zscaler and CyberArk are held as separate decisions; Splunk is replaced by Sentinel and Wiz by Defender for Cloud. The three kinds of money are kept distinct and never summed: per-seat licensing rises by +£126,000/yr; Sentinel is modelled at £15,439/yr in place of £300,000/yr of Splunk; and Defender for Cloud at £33,360/yr in place of £160,000/yr of Wiz. Together the two consumption reductions far outweigh the licence increase.</p>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>The E5 linchpin &amp; combined estate economics</h2></div>
+    <p>Concretely, for Adventure Works the E5 step does three things at once. It retires <b>Okta, CrowdStrike and Proofpoint</b> (£270,000/yr of genuine double-pays). It makes the <b>Entra sign-in and audit logs</b> free into Sentinel via the 5 MB/user/day grant — removing roughly £7,446/yr of ingestion that is chargeable today on E3 — and this grant covers those specific M365 tables, not all Sentinel data. And it turns on the free <b>Defender for Office 365, Defender for Identity and Defender for Cloud Apps</b> signals, which are exactly what lift the identity and email techniques in the coverage view below.</p>
+
+    <div class="fin-grid">
+      <div class="fin-card">
+        <span class="module-tag">Licensing &mdash; per seat</span>
+        <h4>Microsoft 365 E5</h4>
+        <div class="big">+£126,000</div>
+        <div class="sub">net annual change: £396,000 E5 uplift less £270,000 of retired tooling</div>
+      </div>
+      <div class="fin-card">
+        <span class="module-tag sentinel">Sentinel &mdash; consumption</span>
+        <h4>Microsoft Sentinel</h4>
+        <div class="big">£15,439</div>
+        <div class="sub">modelled / yr, in place of £300,000/yr of incumbent Splunk</div>
+      </div>
+      <div class="fin-card">
+        <span class="module-tag mdc">Defender for Cloud &mdash; consumption</span>
+        <h4>Microsoft Defender for Cloud</h4>
+        <div class="big">£33,360</div>
+        <div class="sub">modelled / yr, in place of £160,000/yr of incumbent Wiz</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <h4>How the three connect</h4>
+      Licensing net change <b>+£126,000/yr</b> (per seat); Sentinel <b>£15,439/yr</b> in place of <b>£300,000/yr</b> of Splunk; Defender for Cloud <b>£33,360/yr</b> in place of <b>£160,000/yr</b> of Wiz. The three are different kinds of money and are not summed. The Defender for Servers Plan 2 within the Defender for Cloud line is what makes the server logs free in the Sentinel line, so that grant is counted once, not in both. Together the two consumption reductions far outweigh the licence increase, and the estate gains the identity, email and cloud coverage it lacks today.
+    </div>
+
+    <div class="callout note">
+      <h4>What the E5 ingestion grant actually covers</h4>
+      The E5 grant is 5&nbsp;MB/user/day, pooled, for specific Microsoft 365 source tables only (Entra sign-in and audit logs, Defender for Cloud Apps discovery). It is not a discount on all Sentinel ingestion — the firewall, Zscaler, DNS and AWS logs are charged at the applicable tier regardless of licence.
+    </div>
+  </section>
+
+  <section>
+    <span class="module-tag">Module A</span>
+    <div class="sec-head"><span class="sec-num">03</span><h2>Microsoft 365 Cost of Adoption</h2></div>
+    <p>1,500 users on Microsoft 365 <b>E3</b> today (Entra ID P1), with identity, endpoint and email security delivered by separate third-party tools. The table maps each to its Microsoft equivalent at the <b>E5</b> target and whether it is a genuine double-pay or a separately-licensed capability. Figures use the indicative GBP rates in the M365 pricing assumptions and model only the E3→E5 uplift.</p>
+
+    <h3 style="font-family:var(--font-display);font-weight:500;font-size:18px;margin:18px 0 6px;">Tool overlap &amp; licensing position</h3>
+    <table>
+      <thead><tr><th>Third-party tool</th><th>Spend / yr</th><th>Microsoft equivalent (E5)</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Okta Workforce Identity<br><span style="color:#5c6670;font-size:12px;">Full for workforce SSO/MFA/CA</span></td><td>£108,000</td><td>Entra ID P2 (E5)</td><td><span class="lic lic--included">Included</span></td></tr>
+        <tr><td>CrowdStrike Falcon<br><span style="color:#5c6670;font-size:12px;">Full EDR/XDR at E5</span></td><td>£99,000</td><td>Defender for Endpoint P2 (E5)</td><td><span class="lic lic--included">Included</span></td></tr>
+        <tr><td>Proofpoint Email Protection<br><span style="color:#5c6670;font-size:12px;">Full (assess specialised features)</span></td><td>£63,000</td><td>Defender for Office 365 P2 (E5)</td><td><span class="lic lic--included">Included</span></td></tr>
+        <tr><td>Zscaler Internet Access<br><span style="color:#5c6670;font-size:12px;">Not in E5 — capability consolidation only</span></td><td>£90,000</td><td>Entra Internet/Private Access (E7 / add-on)</td><td><span class="lic lic--separate">Separate</span></td></tr>
+        <tr><td>CyberArk Privilege Cloud<br><span style="color:#5c6670;font-size:12px;">PIM is not full PAM; retain for advanced PAM</span></td><td>£40,000</td><td>Entra PIM (E5) — partial</td><td><span class="lic lic--included">Included</span></td></tr>
+        <tr><td>Splunk Enterprise Security<br><span style="color:#5c6670;font-size:12px;">Consumption — modelled in Module B, never a licence saving</span></td><td>£300,000</td><td>Microsoft Sentinel</td><td><span class="lic lic--separate">Separate</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <h4>Business case &mdash; 1-year licence-only</h4>
+      The E5 uplift for 1,500 users is £396,000/yr. Retiring the three included double-pays (Okta, CrowdStrike, Proofpoint) avoids £270,000/yr, for a net licence change of <b>+£126,000/yr</b>. On the seat maths alone E5 does not pay for itself on these three tools — the case rests on the Sentinel consolidation (Module B), the Purview and Defender-for-Identity capabilities gained, and posture. Zscaler's equivalent sits in E7 (or a separate Global Secure Access add-on that costs more than Zscaler at this size), and CyberArk is only partially covered by PIM, so both are held out of the saving.
+    </div>
+  </section>
+
+  <section>
+    <span class="module-tag sentinel">Module B</span>
+    <div class="sec-head"><span class="sec-num">04</span><h2>Microsoft Sentinel Cost of Adoption</h2></div>
+    <p>Sizing is anchored on the measured Zscaler, CloudTrail and Entra exports and the firewall/server/DNS heuristics, totalling roughly 61 GB/day of Sentinel-relevant data before grants. The free grants then remove the large Microsoft-native volumes, leaving only third-party network and cloud logs chargeable. Volumes use sizing heuristics where not measured — calibrate against a real sample before committing to a tier.</p>
+
+    <h3 style="font-family:var(--font-display);font-weight:500;font-size:18px;margin:18px 0 6px;">Free grants applied</h3>
+    <ul>
+      <li>Defender XDR raw data (endpoint, email, identity, cloud apps) — £0 via the Defender XDR connector.</li>
+      <li>Microsoft 365 E5 pool — 5 MB/user/day across 1,500 users = 7.5 GB/day, which fully offsets the 6.0 GB/day of Entra sign-in/audit (chargeable today on E3).</li>
+      <li>Defender for Servers Plan 2 — 500 MB/server/day across 84 servers = 42 GB/day, which fully offsets the 33.6 GB/day of Windows Security Events (assumes the plan is provisioned — a separate Azure cost).</li>
+    </ul>
+
+    <h3 style="font-family:var(--font-display);font-weight:500;font-size:18px;margin:22px 0 6px;">Tiering &amp; annual forecast</h3>
+    <table>
+      <thead><tr><th>Item</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td>Chargeable ingestion</td><td>21.5 GB/day after grants (from ~61 GB/day raw)</td></tr>
+        <tr><td>Analytics tier</td><td>12 GB/day (firewall + AWS CloudTrail) &mdash; £14,892/yr at PAYG £3.40/GB</td></tr>
+        <tr><td>Data Lake tier</td><td>9.5 GB/day (Zscaler proxy + DNS) &mdash; ~£547/yr processing, storage &amp; query allowance</td></tr>
+        <tr><td>Commitment recommendation</td><td>Pay-as-you-go — sustained chargeable ingest (~21.5 GB/day) is well below the ~65 GB/day break-even for the 100 GB/day commitment tier.</td></tr>
+        <tr><td>Modelled annual cost</td><td><b>£15,439/yr</b> &mdash; in place of £300,000/yr Splunk</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-family:var(--font-display);font-weight:500;font-size:18px;margin:22px 0 6px;">MITRE ATT&amp;CK coverage: before &amp; after</h3>
+    <p>Modelled from the data sources each platform ingests, scored at technique level — not a live audit of deployed rules. Splunk covers network, server, cloud and identity today; Sentinel adds the free Defender XDR email and identity-threat signals.</p>
+    <table>
+      <thead><tr><th>Tactic</th><th>Current SIEM</th><th>Sentinel</th></tr></thead>
+      <tbody>
+        <tr><td>Reconnaissance</td><td><span class="badge badge--partial">Partial</span></td><td><span class="badge badge--partial">Partial</span></td></tr>
+        <tr><td>Resource Development</td><td><span class="badge badge--gap">Gap</span></td><td><span class="badge badge--gap">Gap</span></td></tr>
+        <tr><td>Initial Access</td><td><span class="badge badge--full">Covered</span></td><td><span class="badge badge--full">Covered</span></td></tr>
+        <tr><td>Execution</td><td><span class="badge badge--full">Covered</span></td><td><span class="badge badge--full">Covered</span></td></tr>
+        <tr><td>Persistence</td><td><span class="badge badge--full">Covered</span></td><td><span class="badge badge--full">Covered</span></td></tr>
+        <tr><td>Privilege Escalation</td><td><span class="badge badge--full">Covered</span></td><td><span class="badge badge--full">Covered</span></td></tr>
+        <tr><td>Defense Evasion</td><td><span class="badge badge--full">Covered</span></td><td><span class="badge badge--full">Covered</span></td></tr>
+        <tr><td>Credential Access</td><td><span class="badge badge--full">Covered</span></td><td><span class="badge badge--full">Covered</span></td></tr>
+        <tr><td>Discovery</td><td><span class="badge badge--full">Covered</span></td><td><span class="badge badge--full">Covered</span></td></tr>
+        <tr><td>Lateral Movement</td><td><span class="badge badge--full">Covered</span></td><td><span class="badge badge--full">Covered</span></td></tr>
+        <tr><td>Collection</td><td><span class="badge badge--partial">Partial</span></td><td><span class="badge badge--full">Covered</span></td></tr>
+        <tr><td>Command &amp; Control</td><td><span class="badge badge--full">Covered</span></td><td><span class="badge badge--full">Covered</span></td></tr>
+        <tr><td>Exfiltration</td><td><span class="badge badge--full">Covered</span></td><td><span class="badge badge--full">Covered</span></td></tr>
+        <tr><td>Impact</td><td><span class="badge badge--full">Covered</span></td><td><span class="badge badge--full">Covered</span></td></tr>
+      </tbody>
+    </table>
+    <div class="callout note">
+      <h4>Techniques newly covered by Sentinel (33 &rarr; 41)</h4>
+      T1566 Phishing, T1204 User Execution, T1068 Exploitation for Privilege Escalation, T1558 Steal or Forge Kerberos Tickets, T1087 Account Discovery, T1550 Use Alternate Authentication Material, T1114 Email Collection, T1119 Automated Collection.
+    </div>
+  </section>
+
+  <section>
+    <span class="module-tag mdc">Module C</span>
+    <div class="sec-head"><span class="sec-num">05</span><h2>Defender for Cloud Cost of Adoption</h2></div>
+    <p>Adventure Works runs <b>Wiz</b> across Azure and AWS at £160,000/yr. On the same estate (84 servers, 120 container vCores, 40 storage accounts, 12 SQL instances, 6 App Service instances, 8 subscriptions), Microsoft Defender for Cloud delivers equivalent CNAPP coverage for <b>£33,360/yr</b> &mdash; Azure consumption billed per resource, not a licence saving.</p>
+
+    <h3 style="font-family:var(--font-display);font-weight:500;font-size:18px;margin:18px 0 6px;">Plan model &amp; cost</h3>
+    <table>
+      <thead><tr><th>Plan</th><th>Basis</th><th>Cost / yr</th></tr></thead>
+      <tbody>
+        <tr><td><span class="plan-chip">Defender CSPM</span></td><td>136 billable resources &times; £4/mo</td><td>£6,528/yr</td></tr>
+        <tr><td><span class="plan-chip">Defender for Servers P2</span></td><td>84 servers &times; £12/mo</td><td>£12,096/yr</td></tr>
+        <tr><td><span class="plan-chip">Defender for Containers</span></td><td>120 vCores &times; £5.50/mo</td><td>£7,920/yr</td></tr>
+        <tr><td><span class="plan-chip">Defender for Storage</span></td><td>40 accounts &times; £8/mo</td><td>£3,840/yr</td></tr>
+        <tr><td><span class="plan-chip">Defender for SQL</span></td><td>12 instances &times; £12/mo</td><td>£1,728/yr</td></tr>
+        <tr><td><span class="plan-chip">Defender for App Service</span></td><td>6 instances &times; £12/mo</td><td>£864/yr</td></tr>
+        <tr><td><span class="plan-chip">Defender for Resource Manager</span></td><td>8 subscriptions &times; £4/mo</td><td>£384/yr</td></tr>
+        <tr><td colspan="2" style="text-align:right;font-weight:600;">Modelled total (pay-as-you-go)</td><td><b>£33,360/yr</b></td></tr>
+        <tr><td colspan="2" style="text-align:right;">With Defender Commit Units (~10% indicative)</td><td>£30,024/yr</td></tr>
+      </tbody>
+    </table>
+
+    <h3 style="font-family:var(--font-display);font-weight:500;font-size:18px;margin:22px 0 6px;">Capability parity</h3>
+    <p>Wiz is a mature CNAPP and covers the pillars, so this is a parity check, not a coverage uplift. Defender for Cloud leads on native workload protection, storage and database threat detection, and native Defender XDR/Sentinel integration; Wiz leads on data-security posture, CIEM, IaC depth and multicloud breadth (the Assess rows).</p>
+    <table>
+      <thead><tr><th>CNAPP capability</th><th>Wiz</th><th>Defender for Cloud</th></tr></thead>
+      <tbody>
+        <tr><td>Cloud security posture (CSPM)</td><td><span class="badge badge--full">Full</span></td><td><span class="badge badge--full">Full</span></td></tr>
+        <tr><td>Agentless vulnerability scanning</td><td><span class="badge badge--full">Full</span></td><td><span class="badge badge--full">Full</span></td></tr>
+        <tr><td>Attack-path analysis</td><td><span class="badge badge--full">Full</span></td><td><span class="badge badge--full">Full</span></td></tr>
+        <tr><td>Server / VM workload protection (CWPP)</td><td><span class="badge badge--partial">Partial</span></td><td><span class="badge badge--full">Full</span></td></tr>
+        <tr><td>Container security</td><td><span class="badge badge--full">Full</span></td><td><span class="badge badge--full">Full</span></td></tr>
+        <tr><td>Data security posture (DSPM)</td><td><span class="badge badge--full">Full</span></td><td><span class="badge badge--partial">Partial</span></td></tr>
+        <tr><td>Storage / database threat protection</td><td><span class="badge badge--partial">Partial</span></td><td><span class="badge badge--full">Full</span></td></tr>
+        <tr><td>API security</td><td><span class="badge badge--partial">Partial</span></td><td><span class="badge badge--assess">Assess</span></td></tr>
+        <tr><td>CIEM (cloud entitlement)</td><td><span class="badge badge--full">Full</span></td><td><span class="badge badge--partial">Partial</span></td></tr>
+        <tr><td>IaC / DevOps security</td><td><span class="badge badge--full">Full</span></td><td><span class="badge badge--partial">Partial</span></td></tr>
+        <tr><td>Multicloud (Azure + AWS + GCP)</td><td><span class="badge badge--full">Full</span></td><td><span class="badge badge--assess">Assess</span></td></tr>
+        <tr><td>Native SIEM / XDR integration</td><td><span class="badge badge--partial">Partial</span></td><td><span class="badge badge--full">Full</span></td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <h4>Defender for Servers Plan 2 &rarr; free Sentinel ingestion (counted once)</h4>
+      Servers P2 (£12,096/yr, within the line above) unlocks the 500 MB/server/day Sentinel grant &mdash; this is what makes the ~33.6 GB/day of Windows Security Events free in the Sentinel module, which is why the Sentinel line is only £15,439/yr. That benefit (about £41,698/yr of avoided ingestion) is already reflected in the Sentinel figure and is <b>counted once</b>, not added again here. It reconciles to the same 84 servers as Module B.
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>Zero Trust</h2></div>
+    <p>Beyond the costed case, the same investment puts Adventure Works on a Microsoft-native, identity-centric <b>Zero Trust</b> architecture &mdash; the strategic prize. The model rests on three principles: verify every access explicitly, grant least privilege, and assume breach. E5 establishes the identity core, Sentinel is the visibility and automation plane that operationalises &ldquo;assume breach&rdquo;, E7 completes the network pillar, and Defender for Cloud covers the infrastructure and workload pillars &mdash; together spanning identity, endpoint, data, infrastructure and network on one consistent policy and telemetry fabric.</p>
+    <table>
+      <thead><tr><th>Zero Trust building block</th><th>What it delivers</th><th>Enabled by</th></tr></thead>
+      <tbody>
+        <tr><td>Verify every identity explicitly</td><td>Risk-based Conditional Access, Identity Protection, MFA, continuous access evaluation</td><td><span class="chip chip--e5">E5</span></td></tr>
+        <tr><td>Least-privilege &amp; just-in-time admin</td><td>Privileged Identity Management, access reviews, entitlement management</td><td><span class="chip chip--e5">E5</span></td></tr>
+        <tr><td>Identity lifecycle governance</td><td>Joiner-mover-leaver automation and lifecycle workflows (full IGA)</td><td><span class="chip chip--e7">E7</span></td></tr>
+        <tr><td>Device trust as an access signal</td><td>Device compliance and endpoint risk feeding Conditional Access</td><td><span class="chip chip--e5">E5</span></td></tr>
+        <tr><td>Identity-aware network access (ZTNA / SSE)</td><td>Per-app, identity-conditioned access replacing VPN and the secure web gateway</td><td><span class="chip chip--e7">E7</span></td></tr>
+        <tr><td>Data protection</td><td>Sensitivity labels, DLP and Insider Risk Management</td><td><span class="chip chip--e5">E5</span></td></tr>
+        <tr><td>Assume breach &mdash; detect &amp; respond</td><td>XDR detection and response across identity, endpoint, email and cloud</td><td><span class="chip chip--e5">E5</span></td></tr>
+        <tr><td>Continuous visibility &amp; automation</td><td>SIEM correlation, UEBA and SOAR across the whole estate</td><td><span class="chip chip--sentinel">Sentinel</span></td></tr>
+        <tr><td>Cloud posture (infrastructure)</td><td>Misconfiguration, secure score, attack paths and compliance across Azure and AWS</td><td><span class="chip chip--mdc">Defender for Cloud</span></td></tr>
+        <tr><td>Workload protection</td><td>Runtime protection for servers and containers (CWPP)</td><td><span class="chip chip--mdc">Defender for Cloud</span></td></tr>
+        <tr><td>Cloud data security</td><td>Threat protection for storage and databases</td><td><span class="chip chip--mdc">Defender for Cloud</span></td></tr>
+      </tbody>
+    </table>
+    <div class="callout">
+      <h4>Where E7 extends the model</h4>
+      E7 (or the Entra Suite add-on on E5) completes the network pillar through Entra Internet and Private Access &mdash; the natural home for the Zscaler decision in Module A, turning network access into identity-aware ZTNA and retiring the VPN and secure web gateway &mdash; and adds full identity governance. For Adventure Works this reframes Zscaler as a Zero Trust network step rather than a like-for-like gateway swap.
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>Unified roadmap</h2></div>
+    <p>One sequence across all three modules, ordered so the free wins land before the licensing commitment.</p>
+
+    <div class="phase">Phase 1 &mdash; Quick wins</div>
+    <ol class="recs">
+      <li>Enable the free Defender XDR connector into Sentinel — endpoint, identity, email and cloud-app raw data at £0.</li>
+      <li>Confirm Defender for Servers Plan 2 is provisioned so the 500 MB/server/day grant covers Windows Security Events.</li>
+      <li>Switch on Defender for Cloud foundational CSPM (free) for immediate posture and secure score across Azure and AWS.</li>
+    </ol>
+
+    <div class="phase">Phase 2 &mdash; The E5 decision &amp; tool retirements</div>
+    <ol class="recs">
+      <li>Move the 1,500 seats to E5; the Entra logs become free into Sentinel and the Defender suite turns on.</li>
+      <li>Decommission Okta, CrowdStrike and Proofpoint at their renewal dates (£270,000/yr avoided).</li>
+      <li>Take separate decisions on Zscaler (E7 / Global Secure Access) and CyberArk (advanced PAM beyond PIM).</li>
+    </ol>
+
+    <div class="phase">Phase 3 &mdash; Sentinel &amp; Defender for Cloud adoption</div>
+    <ol class="recs">
+      <li>Onboard firewall and AWS CloudTrail to the Analytics tier; route Zscaler and DNS to the Data Lake.</li>
+      <li>Run Sentinel and Splunk in parallel, then migrate detections and decommission Splunk (£300,000/yr).</li>
+      <li>Enable the Defender for Cloud workload plans, connect AWS, and retire Wiz (£160,000/yr).</li>
+    </ol>
+
+    <div class="phase">Phase 4 &mdash; Optimise</div>
+    <ol class="recs">
+      <li>Measure real GB/day over a 30-day period; stay on PAYG unless sustained ingest approaches ~65 GB/day.</li>
+      <li>Validate the coverage uplift in Sentinel's native MITRE ATT&amp;CK view.</li>
+    </ol>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>Gaps, assumptions &amp; caveats</h2></div>
+    <ul>
+      <li>All GBP figures are <b>indicative</b> and must be replaced with Adventure Works' region and agreement pricing before delivery.</li>
+      <li>Sentinel volumes use sizing heuristics for the firewall, server and DNS sources; calibrate against a real sample or a short pay-as-you-go measurement period before committing to a tier.</li>
+      <li>The Defender for Servers Plan 2 grant assumes that plan is provisioned (a separate Azure consumption cost); without it, ~33.6 GB/day of Windows Security Events becomes chargeable.</li>
+      <li>The E5 ingestion grant covers specific M365 source tables only, not all Sentinel ingestion.</li>
+      <li>MITRE coverage is modelled from data sources, not a live audit of deployed analytics rules; validate in Sentinel once live.</li>
+      <li>Licensing (per-seat), Sentinel (consumption) and Defender for Cloud (consumption) are distinct kinds of cost and are reported separately, never summed.</li>
+      <li>Defender for Cloud is sized on the average running estate at indicative rates; capability is at parity with Wiz (the Assess rows need validation), and the Defender for Servers Plan 2 Sentinel grant is counted once, not in both consumption lines.</li>
+    </ul>
+  </section>
+
+  <footer class="report-foot">
+    <p>Adventure Works &mdash; Full SecOps Diagnostics &middot; 6 June 2026 &middot; Prepared by Daniel.
+    Figures are indicative and for planning only; not a licensing quotation or a security audit.
+    Composed of the Microsoft 365, Microsoft Sentinel and Defender for Cloud Cost of Adoption analyses.</p>
+  </footer>
+
+</div>
+</body>
+</html>
